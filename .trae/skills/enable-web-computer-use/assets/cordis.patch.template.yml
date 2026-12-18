@@ -1,0 +1,62 @@
+# DSH web profile 模板（新机落地用）。
+# 目标位置：~/.dsh/profiles/web/cordis.patch.yml
+# 把所有 __...__ 占位符替换成本机真实值后再使用。不要把真实密钥写进本文件，
+# 密钥统一放到 ~/.dsh/.credentials.yaml 的 refs: 块（按环境变量名索引）。
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: aaa
+    model: gpt-6-astra
+
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      aaa:
+        # apiKeyEnv 只写环境变量名；真实值在 ~/.dsh/.credentials.yaml 的 refs.AAA_API_KEY
+        apiKeyEnv: AAA_API_KEY
+        api: openai-responses
+        baseURL: https://jarvisai.to/v1
+        # 让手工声明的模型具备图片输入，否则贴图片会被判“不支持图片”
+        defaultInput:
+          - text
+          - image
+        models:
+          - id: gpt-6.1-sol
+            name: GPT-6.1 Sol
+          - id: gpt-6-astra
+            name: GPT-6 Astra
+          - id: gpt-6.3-astra
+            name: GPT-6.3 Astra
+
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    enabled: true
+
+- id: cua-macos
+  name: "@deepseek-ai/dsh-cua-macos"
+  config:
+    # 由 build-cua-helper.sh 输出的 helperPath（含内容哈希，每台机器/每次构建可能不同）
+    helperPath: "__REPO_ROOT__/packages/computer-use/cua-macos/native/bin/darwin-arm64/__BUNDLE_HASH__/DSH Computer Use Dev.app/Contents/MacOS/dsh-cua-native"
+
+# 生图 MCP（siliconflow）。server.py 需自行放到本机，仓库不携带；纯标准库实现，无需 pip 安装。
+- insert:
+    - id: mcp-siliconflow-image
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: sf-image
+        transport: stdio
+        command: "__PYTHON3_ABSOLUTE_PATH__"
+        args:
+          - "__MCP_IMAGE_SERVER_PY__"
+        env:
+          # SILICONFLOW_API_KEY 建议写到 server.py 同目录的 .env，而不是这里
+          DSH_IMAGE_OUTPUT_DIR: "__IMAGE_OUTPUT_DIR__"
+        toolCallTimeoutMs: 180000
+        startupTimeoutMs: 30000

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "defaultActionId": "web",
+  "actions": [
+    {
+      "id": "web",
+      "name": "Web",
+      "command": "pnpm run dev:web -- --no-open",
+      "cwd": ".",
+      "background": true,
+      "source": "agent",
+      "readiness": {
+        "outputPatterns": [
+          "dsh web: http"
+        ],
+        "timeoutMs": 600000
+      },
+      "open": {
+        "type": "preview",
+        "url": "http://127.0.0.1:3080/",
+        "urlFromOutput": true
+      }
+    }
+  ]
+}
