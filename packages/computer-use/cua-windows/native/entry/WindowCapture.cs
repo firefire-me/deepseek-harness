@@ -81,9 +81,8 @@ internal sealed class WindowCapture
             using var frame = pool.TryGetNextFrame();
             if (frame is not null)
             {
-                var contentSize = frame.ContentSize;
-                if (contentSize.Width != size.Width || contentSize.Height != size.Height)
-                    throw new NativeFailure("WINDOW_CHANGED", "The window size changed during capture; capture the window again");
+                // Frame content can differ from the item size for mixed-DPI windows or early composition frames;
+                // pixel dimensions are returned with the image and the Host maps them to the reported window bounds.
 
                 // Keep the frame alive until GPU readback settles, even when the request is cancelled.
                 var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface);
